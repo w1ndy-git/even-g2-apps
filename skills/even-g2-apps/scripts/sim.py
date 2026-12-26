@@ -105,6 +105,13 @@ def launch(project, url, port):
     return subprocess.Popen(cmd, stdout=log, stderr=log, **group)
 
 
+def give_up(why, project):
+    if project:
+        with open(os.path.join(project, 'simulator.log'), errors='replace') as f:
+            why += '\n' + ''.join(f.readlines()[-20:])
+    sys.exit(why)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--project', default='.')
@@ -120,16 +127,17 @@ def main():
     proc = None if args.attach else launch(args.project, args.url, args.port)
     sim, failures = Sim(args.attach or args.port), []
     try:
-        for _ in range(40):
+        end = time.time() + 60
+        while True:
             if proc and proc.poll() is not None:
-                sys.exit(f'Simulator exited early. See {args.project}/simulator.log')
+                give_up('Simulator exited early.', args.project)
+            if time.time() > end:
+                give_up('Simulator did not answer within 60 seconds.', args.project if proc else None)
             try:
                 sim.get('/api/ping', 2)
                 break
             except OSError:
                 time.sleep(0.5)
-        else:
-            sys.exit('Simulator did not answer.')
         for step in args.steps:
             print(step)
             kind, _, value = step.partition(':')

@@ -145,7 +145,7 @@ if (useSim) {
   vite.kill()
   const got = Object.fromEntries([...run.stdout.matchAll(/R (\{.*\})/g)].flatMap(m => Object.entries(JSON.parse(m[1]))))
   const events = [...run.stdout.matchAll(/EVT (\{.*\})/g)].map(m => JSON.parse(m[1]))
-  if (!Object.keys(got).length) check('sim.runs', 'sim.py', 'results', (run.stdout + run.stderr).slice(-600))
+  if (!Object.keys(got).length) check('sim.runs', 'sim.py', 'results', (run.stdout + run.stderr).slice(-1800))
   else {
     const want = (id, where, expected) => check(`sim.${id}`, where, expected, got[id])
     want('text-bytes', 'sdk-api.md page limits: 999 ok, 1000 not, on rebuild then upgrade', [true, false, true, false])
