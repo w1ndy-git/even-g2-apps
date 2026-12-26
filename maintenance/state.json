@@ -65,7 +65,7 @@
    "imuControl(isOpen, reportFrq)": "31442312603c9dc7"
   },
   "/docs/build/display": {
-   "(intro)": "757b58156fb3f6b9",
+   "(intro)": "0000000000000000",
    "Behavior": "81bf805ae14e22ce",
    "Border properties": "2154ad2f8569868d",
    "Canvas": "4949a3ab47445c74",
@@ -566,7 +566,7 @@
  "npm": {
   "@evenrealities/even_hub_sdk": {
    "min_app_version": "2.2.10",
-   "version": "0.0.16"
+   "version": "0.0.15"
   },
   "@evenrealities/evenhub-cli": {
    "min_app_version": null,
