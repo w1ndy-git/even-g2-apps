@@ -19,7 +19,7 @@ The skill is `skills/even-g2-apps/`. Everything else keeps it correct.
 5. For a new claim about how a tool behaves, add a contract. If you cannot test it, say where it comes from.
 6. If versions moved, update `references/verified.json` (with today's date), the pins in `assets/starter/package.json`, `min_sdk_version` in its `app.json`, and `--sdk-ver` in both. `check_skill.py` finds the ones you miss.
 7. Run everything below, raise the version in `.claude-plugin/plugin.json`, and add a `CHANGELOG.md` entry.
-8. After merging, run the Watch workflow with **accept** to move the baseline, close the issue, and push a `vX.Y.Z` tag to publish a release. Ask the owner before tagging.
+8. After merging, run the Watch workflow with **accept** to move the baseline, close the issue, and publish a release: push a `vX.Y.Z` tag, or create the release on GitHub with that tag. CI attaches the `.skill` file and notes. Ask the owner first.
 
 ```bash
 python3 maintenance/check_skill.py

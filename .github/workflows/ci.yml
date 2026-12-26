@@ -35,5 +35,11 @@ jobs:
           test "v$(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['version'])")" = "$GITHUB_REF_NAME"
           python3 maintenance/package.py
           python3 -c "import re; print(re.split(r'^## .*\$', open('CHANGELOG.md').read(), flags=re.M)[1].strip())" > notes.md
-          gh release create "$GITHUB_REF_NAME" dist/even-g2-apps.skill --title "$GITHUB_REF_NAME" --notes-file notes.md --repo "$GITHUB_REPOSITORY"
-        env: { GH_TOKEN: '${{ github.token }}' }
+          # Works for a pushed tag and for a release created on the GitHub website.
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/even-g2-apps.skill --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" dist/even-g2-apps.skill --title "$GITHUB_REF_NAME" --notes-file notes.md
+          fi
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
