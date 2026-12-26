@@ -28,6 +28,7 @@
       "/docs/learn": ["references/known-conflicts.md"],
       "/docs/reference/versioning": ["references/upgrading.md"],
       "/docs/reference/changelog": ["references/sdk-api.md", "references/upgrading.md"],
+      "/docs/reference/cli": ["references/shipping.md"],
       "/docs/reference/faq": ["references/known-conflicts.md"],
       "/docs/reference/glossary": ["SKILL.md"]
     }
