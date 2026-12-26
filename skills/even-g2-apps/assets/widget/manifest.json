@@ -1,0 +1,30 @@
+{
+  "layout": "layout.json",
+  "config": {
+    "scope": {
+      "type": "string",
+      "source": { "localStorage": "widgetScope" },
+      "required": true,
+      "enum": ["today", "week"]
+    }
+  },
+  "interval": { "seconds": 300 },
+  "data": {
+    "interval": 300,
+    "endpoint": "https://api.example.com/widget",
+    "request": {
+      "method": "GET",
+      "url": "https://api.example.com/widget",
+      "query": { "scope": { "from": "config.scope" } }
+    },
+    "responseMap": { "headline": "$.headline", "detail": "$.detail" }
+  },
+  "defaultData": {
+    "config": { "scope": "today" },
+    "response": { "headline": "3 tasks left", "detail": "Next: call the plumber" }
+  },
+  "bindings": {
+    "headline": { "from": "data.headline" },
+    "detail": { "from": "data.detail" }
+  }
+}

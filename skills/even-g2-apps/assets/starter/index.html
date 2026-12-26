@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Focus Timer</title>
+    <style>
+      :root { color-scheme: light dark; --bg: #fff; --text: #232323; --dim: #6b6b6b; --card: #eee; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #111; --text: #fff; --dim: #9a9a9a; --card: #1a1a1a; } }
+      body { margin: 0; padding: 24px 20px; background: var(--bg); color: var(--text);
+        font: 16px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; overscroll-behavior: none; }
+      h1 { font-size: 24px; margin: 0 0 16px; }
+      .card { background: var(--card); border-radius: 12px; padding: 16px; }
+      #status { white-space: pre-line; }
+      p { color: var(--dim); font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <h1>Focus Timer</h1>
+    <div class="card" id="status" role="status">Connecting to glasses…</div>
+    <p>Control the timer from your glasses or R1 ring. Tap to select or pause. Double tap to go back or exit.</p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
