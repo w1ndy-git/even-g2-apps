@@ -1,0 +1,47 @@
+{
+  "docs": {
+    "root": "https://hub.evenrealities.com",
+    "prefix": "/docs/",
+    "start": "/docs/get-started/overview",
+    "covers": {
+      "/docs/get-started/architecture": ["SKILL.md", "references/device-and-network.md"],
+      "/docs/get-started/overview": ["SKILL.md"],
+      "/docs/get-started/quickstart/hardware": ["references/testing.md"],
+      "/docs/get-started/quickstart/sign-in": ["references/testing.md"],
+      "/docs/get-started/quickstart/first-app": ["assets/starter/", "references/testing.md"],
+      "/docs/get-started/quickstart/templates": ["assets/starter/", "references/known-conflicts.md"],
+      "/docs/get-started/quickstart": ["references/upgrading.md", "assets/starter/package.json"],
+      "/docs/build/page-lifecycle": ["references/sdk-api.md", "references/display-and-design.md"],
+      "/docs/build/display": ["references/display-and-design.md", "references/sdk-api.md"],
+      "/docs/build/design-guidelines": ["references/display-and-design.md", "references/shipping.md"],
+      "/docs/build/device-apis": ["references/device-and-network.md", "references/input-and-lifecycle.md", "references/sdk-api.md"],
+      "/docs/build/contextual-menu": ["references/input-and-lifecycle.md", "references/sdk-api.md"],
+      "/docs/build/networking": ["references/device-and-network.md", "assets/modules/net.ts"],
+      "/docs/build/background-lifecycle": ["references/input-and-lifecycle.md", "references/known-conflicts.md"],
+      "/docs/build/widgets": ["references/widgets-and-notifications.md", "assets/widget/", "scripts/preflight.mjs"],
+      "/docs/build/notifications": ["references/widgets-and-notifications.md", "assets/backend/worker.js"],
+      "/docs/test": ["references/testing.md", "scripts/sim.py"],
+      "/docs/ship/packaging": ["references/shipping.md", "scripts/preflight.mjs"],
+      "/docs/ship/app-submission": ["references/shipping.md", "SKILL.md"],
+      "/docs/cli": ["references/shipping.md"],
+      "/docs/enterprise": ["references/enterprise-sdk.md"],
+      "/docs/learn": ["references/known-conflicts.md"],
+      "/docs/reference/versioning": ["references/upgrading.md"],
+      "/docs/reference/changelog": ["references/sdk-api.md", "references/upgrading.md"],
+      "/docs/reference/faq": ["references/known-conflicts.md"],
+      "/docs/reference/glossary": ["SKILL.md"]
+    }
+  },
+  "npm": {
+    "@evenrealities/even_hub_sdk": ["references/sdk-api.md", "assets/starter/package.json"],
+    "@evenrealities/evenhub-cli": ["references/shipping.md", "scripts/preflight.mjs"],
+    "@evenrealities/evenhub-simulator": ["references/testing.md", "scripts/sim.py"],
+    "@evenrealities/pretext": ["references/display-and-design.md", "assets/starter/src/text.ts"]
+  },
+  "git": {
+    "https://github.com/even-realities/everything-evenhub.git": ["references/known-conflicts.md"],
+    "https://github.com/even-realities/evenhub-templates.git": ["references/known-conflicts.md"],
+    "https://github.com/even-realities/enterprise_sdk.git": ["references/enterprise-sdk.md", "references/sdk-api.md"],
+    "https://github.com/even-realities/flutter_enterprise_sdk.git": ["references/enterprise-sdk.md"]
+  }
+}

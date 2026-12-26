@@ -1,0 +1,27 @@
+{
+ "accepted": "2026-12-26",
+ "git": {
+  "https://github.com/even-realities/enterprise_sdk.git": "3a773835317ee2ab1be200785f37c7109ef57901",
+  "https://github.com/even-realities/evenhub-templates.git": "8cb01354f5ee914c5fab97d06e6d13b28eeb5815",
+  "https://github.com/even-realities/everything-evenhub.git": "07da3ff8fc66710d9b4e65815e88ed8ade88f593",
+  "https://github.com/even-realities/flutter_enterprise_sdk.git": "109a59b54d6cb558e288326dcc3b5fc347de77cf"
+ },
+ "npm": {
+  "@evenrealities/even_hub_sdk": {
+   "min_app_version": "2.2.10",
+   "version": "0.0.16"
+  },
+  "@evenrealities/evenhub-cli": {
+   "min_app_version": null,
+   "version": "0.3.2"
+  },
+  "@evenrealities/evenhub-simulator": {
+   "min_app_version": null,
+   "version": "0.9.5"
+  },
+  "@evenrealities/pretext": {
+   "min_app_version": null,
+   "version": "0.1.4"
+  }
+ }
+}

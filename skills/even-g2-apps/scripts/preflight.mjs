@@ -55,7 +55,10 @@ const pkg = json(path.join(root, 'package.json')) ?? {}
 const sdkFile = path.join(root, 'node_modules/@evenrealities/even_hub_sdk/package.json')
 const sdk = fs.existsSync(sdkFile) ? json(sdkFile) : null
 if (!sdk) warn('SDK is not installed here, so min_sdk_version was not compared')
-else if (sdk.version !== app.min_sdk_version) fail(`min_sdk_version ${app.min_sdk_version} does not match installed SDK ${sdk.version}`)
+else if (/^\d+\.\d+\.\d+$/.test(app.min_sdk_version ?? '') && sdk.version !== app.min_sdk_version) {
+  if (older(sdk.version, app.min_sdk_version)) fail(`min_sdk_version ${app.min_sdk_version} is newer than the installed SDK ${sdk.version}`)
+  else warn(`min_sdk_version ${app.min_sdk_version} is below the installed SDK ${sdk.version}: review expects them to match`)
+}
 for (const n of ['evenhub', 'evenhub-simulator']) if (pkg.dependencies?.[n] || pkg.devDependencies?.[n]) fail(`dependency "${n}" is not an Even Realities package: use @evenrealities/evenhub-cli or @evenrealities/evenhub-simulator`)
 
 // ------------------------------------------------------------------ source
@@ -86,7 +89,7 @@ if (src.length) {
   if (/(sysEvent|textEvent|listEvent)\?\.eventType\s*\?\?/.test(code)) fail('"event.sysEvent?.eventType ?? CLICK" treats every unrelated event as a tap: check that the envelope exists first')
   if (/import\.meta\.env\.VITE_\w*(KEY|SECRET|TOKEN|PASSWORD)/.test(code)) fail('a VITE_* secret is compiled into the package, where anyone can extract it: proxy through your server')
   if (/\b(window\.)?localStorage\.(get|set)Item|\bindexedDB\b/.test(code)) warn('browser storage is tied to the WebView origin: use bridge.setLocalStorage for state that must last')
-  const glyphs = [...new Set(code.match(/[✓✔✗✘✕⚠⏸⏹⏺☀☁☰⚙⏱⌚♪]/gu) ?? [])]
+  const glyphs = [...new Set(code.match(/[✓✔✗✘✕⚠⏸⏹⏺☀☁☰⚙⏱⌚♦▮]/gu) ?? [])]
   if (glyphs.length) warn(`${glyphs.join(' ')} missing from the glasses font: fine on the phone page, dropped on the glasses`)
 }
 
@@ -95,6 +98,8 @@ const files = walk(dist)
 if (!files.length) fail(`${distName}/ is missing or empty: run npm run build`)
 else {
   if (!app.entrypoint || !fs.existsSync(path.join(dist, app.entrypoint))) fail(`entrypoint ${app.entrypoint} not found in ${distName}/`)
+  const entry = path.join(dist, app.entrypoint ?? 'index.html')
+  if (fs.existsSync(entry) && /(src|href)="\/(?!\/)/.test(fs.readFileSync(entry, 'utf8'))) warn(`${app.entrypoint} loads assets from "/": set base: './' in vite.config.ts so the package can find them`)
   const mb = files.reduce((n, f) => n + fs.statSync(f).size, 0) / 1e6
   if (mb > 10) warn(`${distName}/ is ${mb.toFixed(1)} MB: about 10 MB is the practical limit`)
   if (files.some(f => f.endsWith('.map'))) warn('source maps in the build expose your source')

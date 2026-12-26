@@ -40,7 +40,7 @@ Launch source is `'appMenu'` or `'glassesMenu'`.
 
 Construct with `new`; every field is optional in the type, but set all that apply. Use integer coordinates: fractions made the simulator host throw, so round computed values.
 
-Shared by all: `xPosition`, `yPosition`, `width`, `height`, `containerID` (unique), `containerName` (unique, at most 16 characters), `zOrderIndex` (larger is in front).
+Shared by all: `xPosition`, `yPosition`, `width`, `height`, `containerID` (unique), `containerName` (unique, at most 15 bytes), `zOrderIndex` (larger is in front).
 
 | Class | Extra fields |
 |---|---|
@@ -58,19 +58,23 @@ Page wrappers `CreateStartUpPageContainer` and `RebuildPageContainer` take `cont
 
 ## Page limits
 
-| Limit | Value | Who enforces it |
-|---|---|---|
-| Text and list containers | 8 | Host |
-| Image containers | 4 | Host |
-| Capturing containers | exactly 1 | More than one is rejected by the host. Zero is accepted and the page ignores input |
-| Text content | 999 UTF-8 bytes | Host, on create, rebuild and upgrade |
-| List | 20 items of 63 UTF-8 bytes | Host |
-| Image size | 20-288 x 20-144 px | Host |
-| `zOrderIndex` | all containers or none, unique | SDK |
-| Menu | 10 items, 32 UTF-8 bytes each, unique non-zero IDs | SDK |
-| `textColor` | 0 to 4 | SDK |
+All lengths are UTF-8 bytes. Stay within the "Use" column, which is the tightest value from the docs, the simulator and Even's own protocol contract for G2 (`evenhub_commands.json` in the `enterprise_sdk` repository).
 
-"Host" values were observed in the simulator, whose changelog says it follows the firmware. Bounds, duplicate IDs and wrong `containerTotalNum` are accepted silently there, so check them yourself.
+| Limit | Use | If exceeded |
+|---|---|---|
+| Containers | 8 text and list together, 4 images | Rejected in the simulator |
+| Lists | 4 | The contract allows 4. The simulator accepts more |
+| Capturing containers | exactly 1 | Two are rejected. With none, the page ignores input |
+| Text | 999 bytes | Rejected in the simulator, also on upgrades. The contract allows 1,999 on upgrades, so longer updates may work on glasses |
+| List items | 20 of 63 bytes | Rejected |
+| `containerName` | 15 bytes | The contract's limit. The docs say 16 characters, and the simulator does not check |
+| `containerID` | Non-zero, unique | Not checked in the simulator |
+| Image size | 20-288 x 20-144 px | Rejected |
+| Menu | 10 items of 31 bytes, unique non-zero IDs | SDK rejects above 32 bytes. The contract says 31 |
+| `zOrderIndex` | All containers or none, unique | SDK rejects |
+| `textColor` | 0 to 4 | SDK rejects |
+
+Bounds and a wrong `containerTotalNum` are accepted silently too. `checkPage()` in the starter checks all of this.
 
 ## Events
 

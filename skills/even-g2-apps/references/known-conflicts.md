@@ -1,6 +1,6 @@
 # Where official sources disagree
 
-Checked 26 December 2026 by reading the docs and running the shipped packages. "Tested" means observed in SDK 0.0.16, CLI 0.3.2 or simulator 0.9.5, not on physical glasses. Recheck a row before relying on it if versions have moved.
+Checked by reading the docs and running the shipped packages, at the versions in `verified.json`. "Tested" means observed in the SDK, CLI or simulator, **not on physical glasses**. The "contract" is `evenhub_commands.json` in Even's `enterprise_sdk` repository. Recheck a row before relying on it if versions have moved.
 
 | Topic | Claim | Follow |
 |---|---|---|
@@ -9,6 +9,14 @@ Checked 26 December 2026 by reading the docs and running the shipped packages. "
 | Several capturing containers | The official input skill says the SDK rejects them | Tested: the SDK validator passes them. The simulator host rejects more than one, and accepts none |
 | Text length | Docs: 1,000 characters, or 2,000 for upgrades | Tested: over 999 bytes is rejected everywhere, including upgrades |
 | List items | Docs: 64 characters | Tested: over 63 bytes is rejected |
+| Longer text on upgrades | Docs: 2,000 characters. Even's protocol contract: 1,999 bytes | The simulator still rejects over 999. Use 999 |
+| Container name | Docs: 16 characters | The contract says 15 bytes. The simulator does not check |
+| Menu label | Docs and SDK: 32 bytes | The contract says 31 bytes |
+| Number of lists | Docs: 8 text and list containers, mixed freely | The contract allows 4 lists. The simulator accepts 5 |
+| Card suit glyphs | Docs list `♠♣♥♦` as reliable | Tested: `♦` is not in the font |
+| Asset paths | The first-app page needs `base: './'` in the Vite config. The official templates leave it out | Set it, as the starter does |
+| Exit dialog in the simulator | The first-app page says it appears | Tested: the page is cleared and no dialog shows in the display capture |
+| Signing in from CI | Docs: `login` needs a terminal | CLI 0.3.2 has `--password-stdin` |
 | Empty whitelist | The official templates say `pack` rejects it | Tested: accepted, as are bare hosts and wildcards |
 | Long press automation | The official plugin says the simulator API cannot send it | Tested: `long_press` and `long_press_release` work since 0.9.1 |
 | Notification header | The official plugin says `X-EvenHub-Device-SN` | The docs say `X-EvenHub-Recipient-Id`, with the serial number only in old test builds |
@@ -22,7 +30,3 @@ Checked 26 December 2026 by reading the docs and running the shipped packages. "
 | Starter templates | `evenhub-templates` pins SDK 0.0.10 and `min_app_version` 2.0.0 | Outdated. Use this skill's starter |
 | Speech template | Puts the provider key in `VITE_STT_API_KEY` | Compiled into the package, which review forbids. Proxy it |
 | `npx evenhub-simulator` | Shown throughout official material | Tested: npm 10.9 did not link the command (two Even packages claim the name), npm 12.2 did. Unlinked, npx looks up the unscoped name, owned by a third party. Run it by path or `npm run simulate` |
-
-## Not covered
-
-This skill does not cover the Enterprise section of the docs (native Android and iOS SDK, licenses, firmware updates), which is a separate product.

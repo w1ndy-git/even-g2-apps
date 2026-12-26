@@ -1,0 +1,12 @@
+{
+  "name": "even-g2-apps",
+  "owner": { "name": "w1ndy-git" },
+  "plugins": [
+    {
+      "name": "even-g2-apps",
+      "source": "./",
+      "description": "Build, test, package and ship apps for Even Realities G2 smart glasses and the R1 ring",
+      "category": "development"
+    }
+  ]
+}

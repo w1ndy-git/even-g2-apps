@@ -26,8 +26,11 @@ import {
 } from '@evenrealities/even_hub_sdk'
 
 export const SCREEN = { width: 576, height: 288, lineHeight: 27 } as const
-/** The firmware counts UTF-8 bytes, not characters. */
-export const LIMITS = { textBytes: 999, itemBytes: 63, items: 20, menuItems: 10, menuBytes: 32 } as const
+/** UTF-8 bytes, not characters. The tightest value any official source or tool enforces. */
+export const LIMITS = {
+  textBytes: 999, nameBytes: 15, texts: 8, lists: 4, images: 4,
+  items: 20, itemBytes: 63, menuItems: 10, menuBytes: 31,
+} as const
 
 // ---------------------------------------------------------------- page model
 
@@ -62,17 +65,18 @@ export function clampBytes(text: string, max: number = LIMITS.textBytes): string
 export function checkPage(page: Page): void {
   const fail = (why: string): never => { throw new Error(`Invalid glasses page: ${why}`) }
   const { boxes, menu = [] } = page
-  const images = boxes.filter(b => b.kind === 'image').length
+  const count = (kind: string) => boxes.filter(b => b.kind === kind).length
   if (!boxes.length) fail('no containers')
-  if (images > 4) fail(`${images} image containers (max 4)`)
-  if (boxes.length - images > 8) fail(`${boxes.length - images} text/list containers (max 8)`)
+  if (count('image') > LIMITS.images) fail(`${count('image')} image containers (max ${LIMITS.images})`)
+  if (count('list') > LIMITS.lists) fail(`${count('list')} list containers (max ${LIMITS.lists})`)
+  if (count('text') + count('list') > LIMITS.texts) fail(`${count('text') + count('list')} text and list containers (max ${LIMITS.texts})`)
   const captures = boxes.filter(b => b.kind !== 'image' && b.capture).length
   if (captures !== 1) fail(`${captures} capturing containers (need exactly 1)`)
   if (new Set(boxes.map(b => b.name)).size !== boxes.length) fail('duplicate container name')
   for (const b of boxes) {
-    if (!b.name || b.name.length > 16) fail(`name "${b.name}" must be 1-16 characters`)
+    if (!b.name || bytes(b.name) > LIMITS.nameBytes) fail(`name "${b.name}" must be 1-${LIMITS.nameBytes} bytes`)
     if (![b.x, b.y, b.w, b.h].every(Number.isInteger)) fail(`${b.name}: coordinates must be integers`)
-    if (b.x < 0 || b.y < 0 || b.x + b.w > SCREEN.width || b.y + b.h > SCREEN.height) fail(`${b.name}: outside 576x288`)
+    if (b.x < 0 || b.y < 0 || b.w < 1 || b.h < 1 || b.x + b.w > SCREEN.width || b.y + b.h > SCREEN.height) fail(`${b.name}: outside 576x288`)
     if (b.kind === 'image' && (b.w < 20 || b.w > 288 || b.h < 20 || b.h > 144)) fail(`${b.name}: image must be 20-288 x 20-144`)
     if (b.kind === 'text' && bytes(b.text) > LIMITS.textBytes) fail(`${b.name}: text over ${LIMITS.textBytes} bytes`)
     if (b.kind === 'list') {

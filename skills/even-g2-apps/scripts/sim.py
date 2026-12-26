@@ -8,6 +8,7 @@ Steps run in order:
   expect:TEXT   wait up to 10 s for console output containing TEXT, else fail
   absent:TEXT   fail if TEXT has appeared in the console so far
   shot:FILE     save the glasses display as PNG on black
+  pixel:X,Y     print the brightness (0-255) of one pixel
   lit:N         fail if fewer than N pixels are lit (catches blank screens)
   wait:SECONDS  pause
 
@@ -113,7 +114,7 @@ def main():
     ap.add_argument('steps', nargs='+')
     args = ap.parse_args()
     for s in args.steps:
-        if s not in INPUTS and s.split(':')[0] not in {'expect', 'absent', 'shot', 'lit', 'wait'}:
+        if s not in INPUTS and s.split(':')[0] not in {'expect', 'absent', 'shot', 'pixel', 'lit', 'wait'}:
             ap.error(f'unknown step {s!r}')
 
     proc = None if args.attach else launch(args.project, args.url, args.port)
@@ -153,6 +154,9 @@ def main():
                     failures.append(f'saw {value!r}')
             elif kind == 'shot':
                 save_on_black(sim.get('/api/screenshot/glasses'), value)
+            elif kind == 'pixel':
+                x, y = map(int, value.split(','))
+                print(f"  PIXEL {decode(sim.get('/api/screenshot/glasses'))[2][y][x * 4 + 3]}")
             elif kind == 'lit':
                 n = sim.lit()
                 print(f'  {n} lit pixels')

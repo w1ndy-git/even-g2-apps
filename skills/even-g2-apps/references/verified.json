@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-26",
+  "packages": {
+    "@evenrealities/even_hub_sdk": "0.0.16",
+    "@evenrealities/evenhub-cli": "0.3.2",
+    "@evenrealities/evenhub-simulator": "0.9.5",
+    "@evenrealities/pretext": "0.1.4"
+  },
+  "min_app_version": "2.2.10",
+  "edition": "202601",
+  "enterprise_sdk": "0.1.0-beta.17",
+  "source": "https://github.com/w1ndy-git/even-g2-apps"
+}

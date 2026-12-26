@@ -1,11 +1,11 @@
 # Testing
 
-| Stage | Shows | Does not show |
-|---|---|---|
-| Simulator | Layout, logic, input routing | Ring, IMU, status events, permissions, exit dialog, timing, Widgets |
-| QR sideload | Real glasses, ring, mic, hot reload | Manifest, whitelist, background, some permission prompts |
-| Private build | Real package, permissions | Glasses menu, lasting background |
-| Beta build | Everything, as reviewers see it | |
+| Stage | Per change | Shows | Does not show |
+|---|---|---|---|
+| Simulator | Instant | Layout, logic, input routing | Ring, IMU, status events, permissions, exit dialog, timing, Widgets |
+| QR sideload | Under 1 s | Real glasses, ring, mic, hot reload | Manifest, whitelist, background, some permission prompts |
+| Private build | About 10 s | Real package, permission prompts, install and update | Glasses menu, a locked phone for long, other people |
+| Beta build | About 30 s | Everything, as reviewers see it | |
 
 ## Simulator
 
@@ -19,7 +19,7 @@ python3 scripts/sim.py --project APP_DIR --url http://localhost:5173 \
   double_click
 ```
 
-Log `APP_READY` after the first page draws, as the starter does, so scripts have something to wait for. **Open the screenshots.** `lit` only rules out a blank screen.
+Log `APP_READY` after the first page draws, as the starter does, so scripts have something to wait for. **Open the screenshots.** `lit` only rules out a blank screen, and `pixel:X,Y` prints one brightness value.
 
 Cover at least: first launch, every page, the first list item (index 0), back, exit from the root, the longest realistic text, and a failed network request.
 
@@ -52,6 +52,10 @@ The API behind the script is on `http://127.0.0.1:PORT/api/`: `ping`, `screensho
 | Taps ignored | No capturing container, or taps handled on `textEvent` |
 
 Logs from the phone are in the app's developer console.
+
+## Private build
+
+Upload with the CLI or in the portal, then install on the phone from **Even Hub, Me, Apps, Private builds**. Only your own account sees it, and it starts from the phone, not the glasses menu. Permission prompts appear when the feature is first used, not at launch. There is no scripted install.
 
 ## Beta build
 

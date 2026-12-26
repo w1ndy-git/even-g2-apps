@@ -16,6 +16,8 @@ Handle double tap no matter which envelope it comes in, so the user can always l
 
 Conventions that match other apps: tap selects or toggles, double tap goes back, and double tap on the root page exits.
 
+The starter's `app.ts` applies the rules below. Use it, or copy its `handle` method.
+
 ## Exit
 
 - Root page double tap: `shutDownPageContainer(1)`. The system asks the user to confirm.
@@ -28,7 +30,7 @@ Conventions that match other apps: tap selects or toggles, double tap goes back,
 
 The user opens it with tap then long press. The system adds Display off, Brightness and Close around your items.
 
-- Declare up to 10 actions, but aim for five or fewer. Labels are at most 32 UTF-8 bytes, and under 16 letters reads best.
+- Declare up to 10 actions, but aim for five or fewer. Labels are at most 31 UTF-8 bytes, and under 16 letters reads best.
 - Use it for actions the current screen cannot reach.
 - Label with verbs. Items never update after a choice, so "Sound: on" goes stale. To change a label, rebuild the page with a new menu.
 - Resend the menu with every rebuild that should keep it.

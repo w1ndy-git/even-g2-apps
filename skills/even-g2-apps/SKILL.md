@@ -1,39 +1,38 @@
 ---
 name: even-g2-apps
-description: Build, test, package and ship apps for Even Realities G2 smart glasses and the R1 ring on Even Hub. Use whenever the user mentions Even G2, Even R1, Even Hub, Even Realities, even_hub_sdk, evenhub-cli, .ehpk files, an app.json with package_id and edition, or wants a glasses app, HUD, teleprompter, ring-controlled app, Dashboard Widget or glasses notification for these devices, even if they only say "my glasses" or "my ring" in that context. Also use to debug, review or fix an existing Even Hub app, for example taps that do nothing, a blank display, blocked network calls, "test version expired" or a review rejection. Not for Even G1 apps, other smart glasses, or the Even enterprise native SDK.
+description: Build, test, package and ship apps for Even Realities G2 smart glasses and the R1 ring, on Even Hub or with the Enterprise SDK. Use whenever the user mentions Even G2, Even R1, Even Hub, Even Realities, even_hub_sdk, evenhub-cli, .ehpk files, an app.json with package_id and edition, or wants a glasses app, HUD, teleprompter, ring-controlled app, Dashboard Widget or glasses notification for these devices, even if they only say "my glasses" or "my ring" in that context. Also use to debug, review, upgrade or fix an existing Even app, for example taps that do nothing, a blank display, blocked network calls, "test version expired" or a review rejection. Not for Even G1 or other brands of smart glasses.
 ---
 
 # Even G2 and R1 apps
 
 An Even Hub app is a web page (TypeScript, any framework or none) running in a WebView inside the Even Realities phone app. It draws on the glasses only through SDK calls. The glasses run none of your code, and the R1 ring is an input device, not a place to run anything.
 
-Facts here were checked on 26 December 2026 against SDK 0.0.16, CLI 0.3.2, simulator 0.9.5 and pretext 0.1.4. This platform changes monthly, so start with:
+**Start here.** This platform changes monthly. Check whether the skill is behind:
 
 ```bash
-npm view @evenrealities/even_hub_sdk version minAppVersion
-npm view @evenrealities/evenhub-cli version
-npm view @evenrealities/evenhub-simulator version
+node scripts/freshness.mjs [APP_DIR]
 ```
 
-If the SDK is newer, skim its README changelog and `dist/index.d.ts` before relying on limits below. When sources disagree, trust the installed `.d.ts` and observed behavior over prose, including this file. `references/known-conflicts.md` lists places where official docs, the official agent plugin and the shipped code contradict each other.
+If something is newer, follow the last section of `references/upgrading.md`. When sources disagree, trust the installed `.d.ts` and observed behavior over prose, including this file. `references/known-conflicts.md` lists where the official docs, Even's agent plugin and the shipped code contradict each other.
 
 ## Pick the shape of the app
 
-| Need | Build | Notes |
+| Need | Build | Read |
 |---|---|---|
-| Interactive screens, sensors, mic, ring control | **Plugin** (always present) | SDK calls from the WebView |
-| Glanceable info on the glasses Dashboard | Plugin + **Widget** | Declarative JSON, no tap actions, needs a backend. App 2.5.0+ |
-| Alerts while the app is closed | Plugin + Widget + **notify** | Phone polls your backend. App 2.5.0+ |
+| Interactive screens, sensors, mic, ring control | **Plugin** (every Even Hub app has one) | This file |
+| Glanceable info on the glasses Dashboard | Plugin + **Widget**: declarative JSON, no tap actions, needs a backend | `references/widgets-and-notifications.md` |
+| Alerts while the app is closed | Plugin + Widget + **notify**: the phone polls your backend | `references/widgets-and-notifications.md` |
+| The client's own Android or iOS app, or firmware control | **Enterprise SDK**, licensed per pair of glasses | `references/enterprise-sdk.md` |
 
-Read `references/widgets-and-notifications.md` before building either optional part. Do not add them unless the user wants them.
+Do not add a Widget or notifications unless the user wants them.
 
 Ask the user only what changes the build and is not already clear: what the wearer needs to see at a glance, where the data comes from, and whether it must keep working with the phone locked. If the idea needs something the hardware lacks (camera or speaker on the glasses, haptics, color, custom fonts, per-pixel drawing, ring health data), say so first and offer the nearest thing that works.
 
 ## Workflow
 
-1. **Scaffold.** Copy `assets/starter/` from this skill. It is a working timer app with a tested helper layer. Keep `src/glasses.ts` and `src/text.ts`, replace `src/main.ts`, and set the names in `app.json`, `package.json` and `index.html`. For an existing project, keep its structure and bring over only what it lacks.
-2. **Design the screens** as a list of pages, each with its containers, its one capturing container, and what tap, double tap and swipe do. See `references/display-and-design.md`.
-3. **Build**, using `references/sdk-api.md` for signatures and `references/input-and-lifecycle.md` for events, exit and background behavior.
+1. **Scaffold.** Copy `assets/starter/` from this skill. It is a working timer app on a tested base. Keep `src/app.ts`, `src/glasses.ts` and `src/text.ts`, replace `src/main.ts`, and set the names in `app.json`, `package.json` and `index.html`. For an existing project, keep its structure and bring over only what it lacks.
+2. **Design the screens.** For each: its containers, the one that captures input, and what tap and swipe do. See `references/display-and-design.md`.
+3. **Build.** `references/recipes.md` covers common apps and the ready-made modules. `references/sdk-api.md` has signatures and limits. `references/input-and-lifecycle.md` covers events, exit and background behavior.
 4. **Check in the simulator.** Run `npm run dev`, then `scripts/sim.py` with steps for each screen, and look at the screenshots. See `references/testing.md`.
 5. **Check on hardware** by QR code. The user does this part.
 6. **Preflight and pack.** `npm run build`, `node scripts/preflight.mjs APP_DIR`, `npm run pack`.
@@ -51,7 +50,7 @@ Each of these fails quietly or late.
 
 **The SDK does not validate much.** It checks z-order, menus and text brightness. It does not check for exactly one `isEventCapture: 1`, unique IDs, bounds or text length. `checkPage()` in the starter does.
 
-**Limits are bytes.** Text is rejected above 999 UTF-8 bytes and list items above 63, although the docs say 1,000 (or 2,000) and 64 characters. Japanese text hits this at a third of the character count.
+**Limits are bytes.** Keep text to 999 UTF-8 bytes and list items to 63, although the docs say 1,000 (or 2,000) and 64 characters. Japanese text hits this at a third of the character count.
 
 **Updates to the wrong container succeed.** `textContainerUpgrade` with a mismatched ID or name returns `true` and changes nothing.
 
@@ -65,11 +64,11 @@ Each of these fails quietly or late.
 
 **Plain objects fail type-checking.** The SDK's container types are classes with a `toJson` method. Use `new TextContainerProperty({...})`, although the README shows literals.
 
-**`setBackgroundState` does not exist** in SDK 0.0.16, though the official plugin has a whole skill for it. Persist with `bridge.setLocalStorage` as state changes and rebuild on launch.
+**`setBackgroundState` does not exist** in SDK 0.0.16, though Even's agent plugin has a whole skill for it. Persist with `bridge.setLocalStorage` as state changes and rebuild on launch.
 
-**Packing proves little.** `evenhub pack` accepts bare hostnames, wildcards and empty network whitelists, all of which block every request on the device. Run the preflight script.
+**Packing proves little.** `evenhub pack` accepts bare hostnames, wildcards and empty network whitelists, which the docs say will not work. Run the preflight script.
 
-**The network needs two permissions.** The exact origin must be in the `app.json` whitelist, and the server must send CORS headers. One does not replace the other.
+**The network needs two permissions.** The exact origin must be in the `app.json` whitelist, and the server must send CORS headers. One does not replace the other, and the browser does not say which one failed.
 
 **Unscoped package names are not Even's.** `evenhub` and `evenhub-simulator` on npm belong to a third party (a security placeholder when checked). Install the `@evenrealities/` packages and run `npx --no -- evenhub ...`, so npm never installs the other one. The simulator's command was not linked under npm 10.9 (npm 12.2 was fine), so the starter calls it by path.
 
@@ -96,17 +95,24 @@ The ring sends the same gestures as the temple touchpads: tap, double tap, swipe
 | Path | Use |
 |---|---|
 | `assets/starter/` | Project to copy |
+| `assets/modules/` | Network, microphone and image modules to copy into `src/` |
+| `assets/backend/worker.js` | Example server: API proxy, Widget data, notification queue |
 | `assets/widget/` | Widget manifest and layout to copy into `public/widget/` |
-| `scripts/preflight.mjs` | Checks what `evenhub pack` misses. Node only |
+| `scripts/freshness.mjs` | Compares this skill and an app with the newest versions |
+| `scripts/preflight.mjs` | Checks what `evenhub pack` misses |
 | `scripts/sim.py` | Runs the simulator, sends input, reads the console, saves screenshots |
 | `scripts/make_icon.py` | Makes a store icon that passes the pixel rules from a 12x12 text drawing |
-| `references/sdk-api.md` | Methods, containers, events, enums |
+| `references/recipes.md` | Common apps, and how the modules fit together |
+| `references/sdk-api.md` | Methods, containers, limits, events, enums |
 | `references/display-and-design.md` | Canvas, text measurement, glyphs, images, layouts, phone page |
 | `references/input-and-lifecycle.md` | Gestures, menu, long press, exit, background |
 | `references/device-and-network.md` | Mic, IMU, location, photos, storage, whitelist and CORS |
 | `references/widgets-and-notifications.md` | Dashboard Widgets, notify backend contract |
+| `references/enterprise-sdk.md` | Native Android, iOS and Flutter apps |
 | `references/testing.md` | Simulator, QR, private and beta builds, troubleshooting |
 | `references/shipping.md` | `app.json`, CLI, icon, review checklist |
+| `references/upgrading.md` | Version rules, moving to a newer SDK, when this skill is behind |
 | `references/known-conflicts.md` | Where official sources disagree, and what to follow |
+| `references/verified.json` | Versions this skill was checked against |
 
 Official docs: https://hub.evenrealities.com/docs/get-started/overview

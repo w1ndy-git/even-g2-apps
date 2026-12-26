@@ -35,7 +35,7 @@ node scripts/preflight.mjs APP_DIR
 npx --no -- evenhub pack app.json dist -o app.ehpk --sdk-ver 0.0.16
 ```
 
-Always pass `--sdk-ver` with the installed SDK. Otherwise the app floor comes from the newest SDK on npm. `--check` also tests whether the package ID is free.
+Always pass `--sdk-ver` with the installed SDK. Otherwise the app floor comes from the newest SDK on npm. `--check` also tests whether the package ID is free, and needs a sign-in.
 
 The FAQ gives about 10 MB as the practical package size.
 
@@ -71,7 +71,7 @@ Every command takes `--json`. Exit codes worth handling:
 | 10 | Network or server error. Check state before retrying |
 | 11 | The server change happened, and a later local step failed. Do not repeat the command |
 
-In CI, `login --email ADDRESS --password-stdin` reads the password from a pipe. Take it from the CI secret store, never from an argument.
+In CI, `login --email ADDRESS --password-stdin` (CLI 0.3.2) reads the password from a pipe. Take it from the CI secret store, never from an argument. Give each job its own `XDG_CONFIG_HOME`, because credentials and upload drafts are kept there. On a failure, read `partial` in the JSON before repeating a write.
 
 ## Icon
 

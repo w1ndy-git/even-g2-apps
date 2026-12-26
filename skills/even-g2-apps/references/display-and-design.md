@@ -35,18 +35,18 @@ Missing characters are dropped silently. Checked with pretext and drawn correctl
 
 - Bars and lines: `━ ─ █ ▇ ▆ ▅ ▄ ▃ ▂ ▁ │ ╭ ╮ ╰ ╯`
 - Arrows: `→ ← ↑ ↓ ▲ △ ▶ ▷ ▼ ▽ ◀ ◁`
-- Marks: `● ○ ■ □ ★ ☆ • · ♠ ♣ ♥ ♦ ° × €`
+- Marks: `● ○ ■ □ ★ ☆ • · ♠ ♣ ♥ ° × €`
 - Latin, Cyrillic, Greek, Chinese, Japanese and Korean text
 
-**Missing**: `✓ ✗ ⚠ ⏸ ▮ ☀`. Use `●` and `○`, or words. The FAQ says emoji are unsupported while pretext 0.1.4 includes an emoji font, so avoid emoji unless tested on hardware.
+**Missing**: `✓ ✗ ⚠ ⏸ ▮ ☀ ♦`. Use `●` and `○`, or words. The FAQ says emoji are unsupported while pretext 0.1.4 includes an emoji font, so avoid emoji unless tested on hardware.
 
 ## Images
 
-- 20-288 x 20-144 px each, four per page. A 2 x 2 grid of 288 x 144 tiles covers the whole display.
+- 20-288 x 20-144 px each, four per page. A 2 x 2 grid of 288 x 144 tiles covers the whole display: `fullScreenPage` and `sendFullScreen` in `assets/modules/image.ts`.
 - Create the container first, then send data. It is blank until then.
-- Send PNG bytes at the container's exact size. Draw on a canvas and use `toBlob('image/png')`.
+- Send PNG bytes at the container's exact size.
 - A full-screen refresh takes about 800 ms on hardware. The SDK also holds the image path for 100 ms per send. Design for occasional updates, not animation.
-- Photos look better with raised contrast and dithering to 16 levels. Line art is fine as is.
+- Brightness is not linear. In the simulator, gray levels from about 150 of 255 upward all show at full brightness, so photos lose their highlights. `toPng(source, w, h, { dither: true, white: 150 })` in `assets/modules/image.ts` keeps them. Line art is fine as is. Check on glasses.
 - Images cannot capture input. Put a full-screen text container with content `' '` and `isEventCapture: 1` behind them.
 
 ## Layouts
