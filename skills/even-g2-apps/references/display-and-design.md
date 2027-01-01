@@ -25,7 +25,9 @@ Measure with `@evenrealities/pretext`, which carries the firmware's glyph widths
 - `pxTruncate(text, px)`: adds `...`. With a budget under 15 px it still returns `...` and overflows.
 - `getAdvW(codePoint)`: 0 means the glyph is missing.
 
-Inner width is container width minus padding and border on both sides. Text taller than the container gets a scroll bar if that container captures input. Swipes then scroll natively, and your app sees `textEvent` only at the top or bottom edge. If you want every swipe as a command, keep the text short enough to fit.
+Inner width is container width minus padding and border on both sides. Text taller than the container gets a scroll bar, even when it is over by one pixel: five lines need a height of 135, and 134 shows a bar. Only the capturing container scrolls. In any other, the rest of the text cannot be reached, so make it fit.
+
+In the capturing container, swipes scroll natively and your app sees `textEvent` only at the top or bottom edge. If you want every swipe as a command, keep the text short enough to fit.
 
 The starter's `text.ts` has `center`, `progressBar`, `paginate` (respects lines, bytes and scripts without spaces) and `missingGlyphs`.
 

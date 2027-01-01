@@ -42,6 +42,9 @@ verified = json.loads(read(SKILL, 'references/verified.json'))
 sdk, pretext = verified['packages']['@evenrealities/even_hub_sdk'], verified['packages']['@evenrealities/pretext']
 starter = json.loads(read(SKILL, 'assets/starter/package.json'))
 need(starter['dependencies'] == {'@evenrealities/even_hub_sdk': sdk, '@evenrealities/pretext': pretext}, 'starter dependencies differ from verified.json (pin them exactly)')
+for tool in ('evenhub-cli', 'evenhub-simulator'):
+    want = '^' + verified['packages'][f'@evenrealities/{tool}']
+    need(starter['devDependencies'][f'@evenrealities/{tool}'] == want, f'starter should ask for {tool} {want} (^ on a 0.x version never reaches the next minor)')
 need(f'--sdk-ver {sdk}' in starter['scripts']['pack'], 'starter pack script uses another --sdk-ver')
 need(json.loads(read(SKILL, 'assets/starter/app.json'))['min_sdk_version'] == sdk, 'starter app.json has another min_sdk_version')
 need(sdk in docs['references/sdk-api.md'].split('\n')[0], 'sdk-api.md title names another SDK version')

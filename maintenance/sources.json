@@ -37,6 +37,7 @@
     "@evenrealities/even_hub_sdk": ["references/sdk-api.md", "assets/starter/package.json"],
     "@evenrealities/evenhub-cli": ["references/shipping.md", "scripts/preflight.mjs"],
     "@evenrealities/evenhub-simulator": ["references/testing.md", "scripts/sim.py"],
+    "@evenrealities/even-terminal": ["references/terminal-mode.md"],
     "@evenrealities/pretext": ["references/display-and-design.md", "assets/starter/src/text.ts"]
   },
   "git": {

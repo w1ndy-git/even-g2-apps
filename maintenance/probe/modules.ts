@@ -106,7 +106,7 @@ async function main() {
   await new Promise(r => window.setTimeout(r, 4000))
   await app.redraw()
 
-  window.setInterval(() => { if (log.at(-1) === 'root' && log.length > 1) { console.log(`LOG ${log.join(' ')}`); log.length = 0 } }, 100)
+  window.setInterval(() => { if ((log.at(-1) === 'root' && log.length > 1) || log.at(-1) === 'exit') { console.log(`LOG ${log.join(' ')}`); log.length = 0 } }, 100)
   console.log('APP_READY')
 }
 main().catch(e => console.log(`WRONG boot ${e}`))

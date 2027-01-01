@@ -63,13 +63,13 @@ All lengths are UTF-8 bytes. Stay within the "Use" column, which is the tightest
 | Limit | Use | If exceeded |
 |---|---|---|
 | Containers | 8 text and list together, 4 images | Rejected in the simulator |
-| Lists | 4 | The contract allows 4. The simulator accepts more |
+| Lists | 4 | Rejected in the simulator (0.10.0 and later) |
 | Capturing containers | exactly 1 | Two are rejected. With none, the page ignores input |
 | Text | 999 bytes | Rejected in the simulator, also on upgrades. The contract allows 1,999 on upgrades, so longer updates may work on glasses |
 | List items | 20 of 63 bytes | Rejected |
-| `containerName` | 15 bytes | The contract's limit. The docs say 16 characters, and the simulator does not check |
+| `containerName` | 15 bytes | Rejected in the simulator (0.10.0 and later), although the docs say 16 characters |
 | `containerID` | Non-zero, unique | Not checked in the simulator |
-| Image size | 20-288 x 20-144 px | Rejected |
+| Image size | 20-288 x 20-144 px | Larger is rejected. The simulator accepts smaller |
 | Menu | 10 items of 31 bytes, unique non-zero IDs | SDK rejects above 32 bytes. The contract says 31 |
 | `zOrderIndex` | All containers or none, unique | SDK rejects |
 | `textColor` | 0 to 4 | SDK rejects |

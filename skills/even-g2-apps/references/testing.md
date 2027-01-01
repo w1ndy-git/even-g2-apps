@@ -2,7 +2,7 @@
 
 | Stage | Per change | Shows | Does not show |
 |---|---|---|---|
-| Simulator | Instant | Layout, logic, input routing | Ring, IMU, status events, permissions, exit dialog, timing, Widgets |
+| Simulator | Instant | Layout, logic, input routing | Ring, IMU, status events, permissions, timing, Widgets |
 | QR sideload | Under 1 s | Real glasses, ring, mic, hot reload | Manifest, whitelist, background, some permission prompts |
 | Private build | About 10 s | Real package, permission prompts, install and update | Glasses menu, a locked phone for long, other people |
 | Beta build | About 30 s | Everything, as reviewers see it | |
@@ -21,9 +21,11 @@ python3 scripts/sim.py --project APP_DIR --url http://localhost:5173 \
 
 Log `APP_READY` after the first page draws, as the starter does, so scripts have something to wait for. **Open the screenshots.** `lit` only rules out a blank screen, and `pixel:X,Y` prints one brightness value.
 
-Cover at least: first launch, every page, the first list item (index 0), back, exit from the root, the longest realistic text, and a failed network request.
+Cover at least: first launch, every page, the first list item (index 0), back, both answers to the exit dialog, the longest realistic text, and a failed network request.
 
 Headless Linux needs `apt-get install -y libwebkit2gtk-4.1-0 xvfb xauth`. If that cannot be installed, say the app was built but not run, and give the user the command. The user can open the window themselves with `npm run simulate`.
+
+Use 0.10.0 or later. It follows the glasses more closely in text layout, scrolling and lists, shows the exit dialog, and rejects long container names and a fifth list. Screenshots from older versions will not match.
 
 Things that differ from the glasses:
 
@@ -32,7 +34,6 @@ Things that differ from the glasses:
 - `eventSource` is always 1 on taps and absent on long press.
 - `audioControl` returns `false` on a machine without an audio input.
 - The font is close, not identical.
-- Exit mode 1 clears the page without a dialog.
 
 The API behind the script is on `http://127.0.0.1:PORT/api/`: `ping`, `screenshot/glasses`, `screenshot/webview`, `console` (with `since_id`; `DELETE` clears) and `input`. In raw screenshots brightness is in the alpha channel, so converting to RGB turns everything green.
 

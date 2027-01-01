@@ -1,6 +1,6 @@
 ---
 name: even-g2-apps
-description: Build, test, package and ship apps for Even Realities G2 smart glasses and the R1 ring, on Even Hub or with the Enterprise SDK. Use whenever the user mentions Even G2, Even R1, Even Hub, Even Realities, even_hub_sdk, evenhub-cli, .ehpk files, an app.json with package_id and edition, or wants a glasses app, HUD, teleprompter, ring-controlled app, Dashboard Widget or glasses notification for these devices, even if they only say "my glasses" or "my ring" in that context. Also use to debug, review, upgrade or fix an existing Even app, for example taps that do nothing, a blank display, blocked network calls, "test version expired" or a review rejection. Not for Even G1 or other brands of smart glasses.
+description: Build, test, package and ship apps for Even Realities G2 smart glasses and the R1 ring, on Even Hub or with the Enterprise SDK. Use whenever the user mentions Even G2, Even R1, Even Hub, Even Realities, even_hub_sdk, evenhub-cli, .ehpk files, an app.json with package_id and edition, or wants a glasses app, HUD, teleprompter, ring-controlled app, Dashboard Widget or glasses notification for these devices, asks about Even Terminal Mode or even-terminal, even if they only say "my glasses" or "my ring" in that context. Also use to debug, review, upgrade or fix an existing Even app, for example taps that do nothing, a blank display, blocked network calls, "test version expired" or a review rejection. Not for Even G1 or other brands of smart glasses.
 ---
 
 # Even G2 and R1 apps
@@ -22,6 +22,7 @@ If something is newer, follow the last section of `references/upgrading.md`. Whe
 | Interactive screens, sensors, mic, ring control | **Plugin** (every Even Hub app has one) | This file |
 | Glanceable info on the glasses Dashboard | Plugin + **Widget**: declarative JSON, no tap actions, needs a backend | `references/widgets-and-notifications.md` |
 | Alerts while the app is closed | Plugin + Widget + **notify**: the phone polls your backend | `references/widgets-and-notifications.md` |
+| Claude Code, Codex or another agent on the user's computer | Often nothing: Even's **Terminal Mode** already does this | `references/terminal-mode.md` |
 | The client's own Android or iOS app, or firmware control | **Enterprise SDK**, licensed per pair of glasses | `references/enterprise-sdk.md` |
 
 Do not add a Widget or notifications unless the user wants them.
@@ -38,7 +39,7 @@ Ask the user only what changes the build and is not already clear: what the wear
 6. **Preflight and pack.** `npm run build`, `node scripts/preflight.mjs APP_DIR`, `npm run pack`.
 7. **Ship** through beta, then portal review. See `references/shipping.md`.
 
-Say plainly which of these you ran. A simulator pass does not show that real glasses, the ring, permissions, background behavior or the exit dialog work.
+Say plainly which of these you ran. A simulator pass does not show that real glasses, the ring, permissions or background behavior work.
 
 ## What goes wrong most
 
@@ -58,7 +59,7 @@ Each of these fails quietly or late.
 
 **Rebuilding drops the menu.** `rebuildPageContainer` without `menuObject` clears the contextual menu.
 
-**Opening the menu looks like a lifecycle change.** It fires foreground-enter (4), and closing it fires foreground-exit (5). Never tear down on 5. Save state there and nothing more.
+**Opening the menu looks like a lifecycle change.** It fires foreground-enter (4), and closing it fires foreground-exit (5). The system exit dialog does the same. Never tear down on 5. Save state there and nothing more.
 
 **Bridge calls collide.** Send one at a time, with a timeout. For fast-changing text, send only the newest value. Images take roughly 0.5 to 2 seconds each.
 
@@ -106,8 +107,9 @@ The ring sends the same gestures as the temple touchpads: tap, double tap, swipe
 | `references/sdk-api.md` | Methods, containers, limits, events, enums |
 | `references/display-and-design.md` | Canvas, text measurement, glyphs, images, layouts, phone page |
 | `references/input-and-lifecycle.md` | Gestures, menu, long press, exit, background |
-| `references/device-and-network.md` | Mic, IMU, location, photos, storage, whitelist and CORS |
+| `references/device-and-network.md` | Mic, IMU, location, photos, storage, whitelist and CORS, and what passes through Even |
 | `references/widgets-and-notifications.md` | Dashboard Widgets, notify backend contract |
+| `references/terminal-mode.md` | Driving a coding agent from the glasses without building an app |
 | `references/enterprise-sdk.md` | Native Android, iOS and Flutter apps |
 | `references/testing.md` | Simulator, QR, private and beta builds, troubleshooting |
 | `references/shipping.md` | `app.json`, CLI, icon, review checklist |

@@ -71,4 +71,10 @@ Backend rules:
 
 Not suitable for anything urgent: polling runs at most once a minute, only while the phone app is running, and nothing is delivered while the glasses are disconnected or a Plugin is open.
 
-**Testing** needs an installed private build. QR preview never sends notifications. Turn on Settings, General, Notifications, Glasses, then the app under Sources, Plugins. An installed beta or store version takes precedence over the private build.
+**Testing** needs an installed private build. QR preview never sends notifications. An installed beta or store version takes precedence over the private build.
+
+Notifications start off. The phone app asks once, when the user first opens the installed Plugin, and dismissing that prompt leaves them off. Reinstalling the app resets the choice. If nothing shows on the glasses, check all three switches under Settings, General, Notifications, Glasses:
+
+1. Glasses notifications
+2. Sources, Plugins, then the app
+3. Display, Notification pop-ups. With this one off, the phone app still accepts and acknowledges events, so the backend looks healthy while the wearer sees nothing.

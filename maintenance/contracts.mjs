@@ -140,7 +140,8 @@ if (useSim) {
   const vite = spawn(process.execPath, [path.join(dir, 'node_modules/vite/bin/vite.js'), probe, '--port', '5197', '--strictPort'], { cwd: dir, stdio: 'ignore' })
   process.on('exit', () => vite.kill())
   await new Promise(r => setTimeout(r, 3000))
-  const steps = ['expect:PROBE_DONE', ...[4, 8, 9, 15].map(level => `pixel:${level * 16 + 8},10`), 'click', 'up', 'double_click', 'context_menu', 'click', 'long_press', 'long_press_release']
+  const steps = ['expect:PROBE_BARS', 'pixel:122,20', 'pixel:262,20', 'click', 'expect:PROBE_DONE', ...[4, 8, 9, 15].map(level => `pixel:${level * 16 + 8},10`), 'click', 'up', 'double_click', 'context_menu', 'click', 'long_press', 'long_press_release',
+    'click', 'lit:1', 'long_press', 'long_press_release', 'down', 'click'] // exit dialog: No, then Yes
   const run = spawnSync('python3', [path.join(skill, 'scripts/sim.py'), '--project', dir, '--url', 'http://localhost:5197', '--port', '9897', ...steps], { encoding: 'utf8' })
   vite.kill()
   const got = Object.fromEntries([...run.stdout.matchAll(/R (\{.*\})/g)].flatMap(m => Object.entries(JSON.parse(m[1]))))
@@ -152,16 +153,21 @@ if (useSim) {
     want('item-bytes', 'sdk-api.md: 63 ok, 64 not', [true, false])
     want('items', 'sdk-api.md: 20 ok, 21 not', [true, false])
     want('texts', 'sdk-api.md: 8 ok, 9 not', [true, false])
-    want('image-width', 'sdk-api.md: 288 ok, 289 not', [true, false])
+    want('image-width', 'sdk-api.md: 288 ok, 289 not, and 19 accepted although too small', [true, true, false])
+    want('lists', 'sdk-api.md, known-conflicts.md: 4 ok, 5 not', [true, false])
+    want('name-bytes', 'sdk-api.md, known-conflicts.md: 15 ok, 16 not', [true, false])
     want('captures', 'sdk-api.md: 0 accepted, 2 rejected', [true, false])
     want('silent', 'SKILL.md: duplicate ID, off screen, wrong total and wrong upgrade name all "succeed"', [true, true, true, true])
     want('second-create', 'SKILL.md: returns invalid', 1)
     want('fraction-throws', 'sdk-api.md', true)
     want('images', 'sdk-api.md: PNG bytes, plain base64, gray8 ok; data URL not', ['success', 'success', 'success', 'sendFailed'])
-    const gray = [...run.stdout.matchAll(/PIXEL (\d+)/g)].map(m => +m[1])
+    const [fits, tight, ...gray] = [...run.stdout.matchAll(/PIXEL (\d+)/g)].map(m => +m[1])
+    check('sim.scroll-bar-without-capture', 'display-and-design.md: one pixel too short shows a bar, in any container', [false, true], [fits > 0, tight > 0])
     check('sim.gray-saturates-at-9-of-15', 'display-and-design.md images, assets/modules/image.ts', [true, true, true, true], [gray[0] < gray[1], gray[1] < 255, gray[2] === 255, gray[3] === 255])
     const at = i => { const { sysEvent, textEvent, menuItemClickEvent } = events[i] ?? {}; return sysEvent ? ['sys', sysEvent.eventType ?? null] : textEvent ? ['text', textEvent.eventType ?? null] : menuItemClickEvent ? ['menu', menuItemClickEvent.itemID] : null }
-    check('sim.event-routing', 'input-and-lifecycle.md, SKILL.md', [['sys', null], ['text', 1], ['sys', 3], ['sys', 4], ['menu', 1], ['sys', 5], ['sys', 9], ['sys', 10]], events.map((_, i) => at(i)))
+    check('sim.event-routing', 'input-and-lifecycle.md, SKILL.md', [['sys', null], ['text', 1], ['sys', 3], ['sys', 4], ['menu', 1], ['sys', 5], ['sys', 9], ['sys', 10]], events.slice(0, 8).map((_, i) => at(i)))
+    check('sim.exit-dialog', 'input-and-lifecycle.md exit, SKILL.md: opens with 4, No sends 5, Yes sends 5 then 7', [['sys', 4], ['sys', 5], ['sys', 9], ['sys', 10], ['sys', 4], ['sys', 5], ['sys', 7]], events.slice(8).map((_, i) => at(i + 8)))
+    check('sim.exit-dialog-no-keeps-page', 'input-and-lifecycle.md exit', true, /lit:1\n\s+\d+ lit/.test(run.stdout) && !/^FAIL.*lit/m.test(run.stdout))
   }
 }
 

@@ -24,7 +24,8 @@ The starter's `app.ts` applies the rules below. Use it, or copy its `handle` met
 - Do not clean up before calling it. The user can cancel, and the app must still work.
 - Clean up on `SYSTEM_EXIT_EVENT` (7) and `ABNORMAL_EXIT_EVENT` (6): stop the mic, IMU and location, close sockets, clear timers, unsubscribe.
 - Do not add an exit item to the contextual menu. The system already provides Close.
-- The simulator clears the page on mode 1 and shows no dialog, so the dialog must be checked on glasses.
+- The dialog behaves like the contextual menu: opening it sends type 4. "No", or another double tap, sends type 5 and your page is back. "Yes" sends type 5, then type 7.
+- The simulator imitates it from 0.10.0 on, so script both answers: `double_click click` stays, `double_click down click` exits. Older versions only cleared the page. Check it once on glasses too, because review does.
 
 ## Contextual menu
 

@@ -70,3 +70,26 @@ A request must pass two separate checks:
 Use `AbortSignal.timeout(...)` on every fetch, show cached data while loading, and show a readable failure on the glasses.
 
 Widget and notification requests are different: the phone app makes them natively, with no CORS.
+
+## What passes through Even
+
+From Even's docs and privacy policy, January 2027. Not checked by watching the phone app's traffic.
+
+| Data | Path |
+|---|---|
+| Everything you draw, and every input | Through Even's phone app, which relays it to the glasses. No page says whether the app records it |
+| Microphone audio | The phone app hands it to your page, and your code decides where it goes next. The docs describe no upload by the app itself, and do not rule one out |
+| `setLocalStorage` values | Kept by the phone app |
+| Widget and notification data | Fetched by the phone app, not by your page |
+| The package: code, text, and the addresses in the whitelist | Uploaded to Even for private, beta and public builds. Anyone can extract a published one |
+| A page opened by QR code | Served from your computer. Nothing is uploaded |
+
+If privacy matters to the user:
+
+- Send microphone audio to a speech-to-text server they run, so your app passes it to no one else.
+- Leave sensitive text off the glasses. Nothing in the SDK hides it from the phone app.
+- Never pack a personal server address, name or token into a build meant for other people. The whitelist takes exact addresses only, so an app for self-hosted servers cannot ship as one build: each user packs their own, or opens it by QR code.
+- QR code loading avoids the upload, but it is a development tool. It needs a developer sign-in on the phone and can stop when the phone locks.
+- Suggest turning off Settings, Privacy, Share usage data in the phone app. Even's notice for it lists audio, text inputs and operational logs.
+
+Even's policy for the glasses and phone app, effective 8 December 2026, covers audio, text and transcripts from its own features, and which plugins are browsed, added and used. It does not mention what a plugin displays.

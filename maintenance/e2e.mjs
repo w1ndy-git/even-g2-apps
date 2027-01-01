@@ -30,7 +30,7 @@ if (!process.argv.includes('--no-sim')) {
   const serve = async port => { kids.push(spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--port', String(port), '--strictPort'], { cwd: dir, stdio: 'ignore' })); await new Promise(r => setTimeout(r, 3000)) }
 
   await serve(5186)
-  sim(5186, 'expect:APP_READY', 'lit:300', 'down', 'click', 'wait:1', 'lit:300', 'context_menu', 'down', 'click', 'click', 'double_click', 'wait:1', 'lit:300', 'double_click')
+  sim(5186, 'expect:APP_READY', 'lit:300', 'down', 'click', 'wait:1', 'lit:300', 'context_menu', 'down', 'click', 'click', 'double_click', 'wait:1', 'lit:300', 'double_click', 'click', 'wait:0.5', 'lit:300', 'double_click', 'down', 'click')
   kids.pop().kill()
 
   const cors = { 'Access-Control-Allow-Origin': '*' }
@@ -48,7 +48,9 @@ if (!process.argv.includes('--no-sim')) {
   // The simulator runs as a child process, so keep this server's event loop free: run it asynchronously.
   await new Promise((resolve, reject) => {
     const args = [path.join(skill, 'scripts/sim.py'), '--project', '.', '--url', 'http://localhost:5187', '--port', '9895', 'expect:PICTURE_READY', 'wait:0.5', 'lit:120000', `shot:${path.join(os.tmpdir(), 'even-e2e-picture.png')}`, 'expect:APP_READY', 'absent:WRONG',
-      'click', 'click', 'context_menu', 'click', 'double_click', 'double_click', 'wait:1', 'expect:LOG root tap fg menu7 bg back back left root', 'absent:WRONG']
+      'click', 'click', 'context_menu', 'click', 'double_click', 'double_click', 'wait:1', 'expect:LOG root tap fg menu7 bg back back left root',
+      // exit dialog on the root screen: No keeps the app, Yes ends it
+      'double_click', 'click', 'lit:1', 'double_click', 'down', 'click', 'expect:LOG fg bg fg bg exit', 'absent:WRONG']
     spawn('python3', args, { cwd: dir, stdio: 'inherit' }).on('exit', code => (code ? reject(new Error('module checks failed')) : resolve()))
   })
   api.close()

@@ -1,6 +1,6 @@
 # even-g2-apps
 
-An agent skill for building apps for [Even Realities](https://www.evenrealities.com) G2 smart glasses and the R1 ring. It covers Even Hub apps, Dashboard Widgets, notifications and the Enterprise SDK, from first screen to store review.
+An agent skill for building apps for [Even Realities](https://www.evenrealities.com) G2 smart glasses and the R1 ring. It covers Even Hub apps, Dashboard Widgets, notifications and the Enterprise SDK, from first screen to store review, and when Even's own Terminal Mode is enough.
 
 Unofficial. Not affiliated with or endorsed by Even Realities.
 
